@@ -1,6 +1,6 @@
 #include <iostream>
 #include <string>
-#include <curl/curl.h> // °üº¬ curl Í·ÎÄ¼ş
+#include <curl/curl.h> // åŒ…å« curl å¤´æ–‡ä»¶
 #include <fstream>
 #include <regex>
 #include<ctime>
@@ -13,20 +13,20 @@
 using namespace std;
 bool running = true;
 mutex mtx;
-// ±£´æÊı¾İµÄº¯Êı
+// ä¿å­˜æ•°æ®çš„å‡½æ•°
 void saveData(const string& data, const string& filename) {
-    lock_guard<mutex> lock(mtx); // Ïß³Ì°²È«
+    lock_guard<mutex> lock(mtx); // çº¿ç¨‹å®‰å…¨
     ofstream file(filename, ios::app);
     if (file.is_open()) {
         file << data << endl;
-        cout << "Êı¾İÒÑ±£´æµ½: " << filename << endl;
+        cout << "æ•°æ®å·²ä¿å­˜åˆ°: " << filename << endl;
     }
     else {
-        cerr << "ÎŞ·¨´ò¿ªÎÄ¼ş½øĞĞĞ´Èë!" << endl;
+        cerr << "æ— æ³•æ‰“å¼€æ–‡ä»¶è¿›è¡Œå†™å…¥!" << endl;
     }
 }
 
-// ÏÂÔØÊı¾İµÄº¯Êı
+// ä¸‹è½½æ•°æ®çš„å‡½æ•°
 size_t writeData(void* ptr, size_t size, size_t nmemb, void* userp) {
     string* data = static_cast<string*>(userp);
     size_t totalBytesWritten = 0;
@@ -51,11 +51,11 @@ string downloadData(const string& url) {
         return result;
     }
     else {
-        cerr << "ÎŞ·¨³õÊ¼»¯ curl!" << endl;
+        cerr << "æ— æ³•åˆå§‹åŒ– curl!" << endl;
         return "";
     }
 }
-// º¯Êı£º¼ì²éÊı¾İÊÇ·ñ°üº¬ÌØ¶¨¹Ø¼ü´ÊÇÒÈÕÆÚÍíÓÚÖ¸¶¨ãĞÖµ
+// å‡½æ•°ï¼šæ£€æŸ¥æ•°æ®æ˜¯å¦åŒ…å«ç‰¹å®šå…³é”®è¯ä¸”æ—¥æœŸæ™šäºæŒ‡å®šé˜ˆå€¼
 bool checkData(const string& data, const string& keyword, int thresholdYear, int thresholdMonth, int thresholdDay) {
     regex dateRegex("(\\d{4})-(\\d{2})-(\\d{2})");
     smatch match;
@@ -65,61 +65,61 @@ bool checkData(const string& data, const string& keyword, int thresholdYear, int
         int month = stoi(match[2].str());
         int day = stoi(match[3].str());
 
-        // ÅĞ¶ÏÈÕÆÚÊÇ·ñÍíÓÚãĞÖµÈÕÆÚ
+        // åˆ¤æ–­æ—¥æœŸæ˜¯å¦æ™šäºé˜ˆå€¼æ—¥æœŸ
         if (year > thresholdYear || (year == thresholdYear && month > thresholdMonth) ||
             (year == thresholdYear && month == thresholdMonth && day >= thresholdDay)) {
-            // ¼ì²éÊı¾İÊÇ·ñ°üº¬¹Ø¼ü´Ê£¨ºöÂÔ´óĞ¡Ğ´£©
+            // æ£€æŸ¥æ•°æ®æ˜¯å¦åŒ…å«å…³é”®è¯ï¼ˆå¿½ç•¥å¤§å°å†™ï¼‰
             regex keywordRegex(keyword, regex_constants::icase);
             if (regex_search(data, keywordRegex)) {
-                return true; // Âú×ãÌõ¼ş£¬·µ»Øtrue
+                return true; // æ»¡è¶³æ¡ä»¶ï¼Œè¿”å›true
             }
         }
     }
 
-    return false; // ²»Âú×ãÌõ¼ş£¬·µ»Øfalse
+    return false; // ä¸æ»¡è¶³æ¡ä»¶ï¼Œè¿”å›false
 }
 
-// ¶¨Ê±ÈÎÎñº¯Êı
+// å®šæ—¶ä»»åŠ¡å‡½æ•°
 void taskFunction() {
     while (running) {
-        string url = "https://flash.flashxsport.com/flash/activity/list?pageNo=1&pageSize=6&sortRule=0&city=%E9%95%BF%E6%B2%99%E5%B8%82&nearby=&date=&sportId=11"; // Ìæ»»ÎªÊµ¼ÊÊı¾İURL
+        string url = "https://flash.flashxsport.com/flash/activity/list"; // æ›¿æ¢ä¸ºå®é™…æ•°æ®URL
         string data = downloadData(url);
 
         if (!data.empty()) {
-            if (checkData(data, "¹Ø¼ü´Ê", 2025, 1, 1)) {
+            if (checkData(data, "å…³é”®è¯", 2025, 1, 1)) {
                 saveData(data, "saved_data.txt");
             }
             else {
-                cout << "Êı¾İ²»Âú×ãÌõ¼ş£¬Î´±£´æ¡£" << endl;
+                cout << "æ•°æ®ä¸æ»¡è¶³æ¡ä»¶ï¼Œæœªä¿å­˜ã€‚" << endl;
             }
         }
 
-        // µÈ´ıÊ®·ÖÖÓ
+        // ç­‰å¾…ååˆ†é’Ÿ
         this_thread::sleep_for(chrono::minutes(1));
     }
 }
 
-// »Øµ÷º¯Êı£ºÓÃÓÚ½ÓÊÕºÍ´¦Àí´Ó curl »ñÈ¡µÄÊı¾İ
+// å›è°ƒå‡½æ•°ï¼šç”¨äºæ¥æ”¶å’Œå¤„ç†ä» curl è·å–çš„æ•°æ®
 size_t WriteCallback(void* contents, size_t sz, size_t nmemb, void* userp) {
     std::ofstream* outfile = (std::ofstream*)userp;
     if (!outfile) return 0;
 
-    // ¼ÆËãÒªĞ´ÈëµÄ×Ü×Ö½ÚÊı
+    // è®¡ç®—è¦å†™å…¥çš„æ€»å­—èŠ‚æ•°
     size_t totalBytes = sz * nmemb;
 
-    // ½«Êı¾İĞ´ÈëÎÄ¼ş
+    // å°†æ•°æ®å†™å…¥æ–‡ä»¶
     outfile->write((const char*)contents, totalBytes);
 
-    // ·µ»ØÒÑĞ´ÈëµÄ×Ö½ÚÊı
+    // è¿”å›å·²å†™å…¥çš„å­—èŠ‚æ•°
     return totalBytes;
 }
 int savefile(int argc, char* argv[])
 {
-    // ¶¨ÒåÄ¬ÈÏ URL ºÍÎÄ¼şÃû
- std::string url = "https://flash.flashxsport.com/flash/activity/list?pageNo=1&pageSize=6&sortRule=0&city=%E9%95%BF%E6%B2%99%E5%B8%82&nearby=&date=&sportId=11";
+    // å®šä¹‰é»˜è®¤ URL å’Œæ–‡ä»¶å
+ std::string url = "https://flash.flashxsport.com/flash/activity/list";
  std::string filename = "downloaded_data.html";
 
- // ´¦ÀíÃüÁîĞĞ²ÎÊı£ºÈç¹ûÌá¹©ÁË URL »òÎÄ¼şÃû£¬ÔòÊ¹ÓÃÌá¹©µÄ²ÎÊı
+ // å¤„ç†å‘½ä»¤è¡Œå‚æ•°ï¼šå¦‚æœæä¾›äº† URL æˆ–æ–‡ä»¶åï¼Œåˆ™ä½¿ç”¨æä¾›çš„å‚æ•°
  if (argc > 1) {
      url = argv[1];
  }
@@ -127,50 +127,49 @@ int savefile(int argc, char* argv[])
      filename = argv[2];
  }
 
- std::cout << "ÕıÔÚ·¢ËÍ GET ÇëÇóµ½: " << url << std::endl;
- std::cout << "½«Êı¾İ±£´æµ½: " << filename << std::endl;
+ std::cout << "æ­£åœ¨å‘é€ GET è¯·æ±‚åˆ°: " << url << std::endl;
+ std::cout << "å°†æ•°æ®ä¿å­˜åˆ°: " << filename << std::endl;
 
- // ³õÊ¼»¯ curl ¶ÔÏó
+ // åˆå§‹åŒ– curl å¯¹è±¡
  CURL* curl = curl_easy_init();
  if (!curl) {
-     std::cerr << "³õÊ¼»¯ curl Ê§°Ü!" << std::endl;
+     std::cerr << "åˆå§‹åŒ– curl å¤±è´¥!" << std::endl;
      return 1;
  }
 
- // ÉèÖÃÇëÇóÑ¡Ïî
- curl_easy_setopt(curl, CURLOPT_URL, url.c_str()); // ÉèÖÃ URL
+ // è®¾ç½®è¯·æ±‚é€‰é¡¹
+ curl_easy_setopt(curl, CURLOPT_URL, url.c_str()); // è®¾ç½® URL
 
- // ÉèÖÃ User-Agent (¿ÉÑ¡£¬µ«ÍÆ¼ö)
+ // è®¾ç½® User-Agent (å¯é€‰ï¼Œä½†æ¨è)
  std::string userAgent = "MyDownloader/1.0";
  curl_easy_setopt(curl, CURLOPT_USERAGENT, userAgent.c_str());
 
- // ÆôÓÃ¸úËæÖØ¶¨Ïò
+ // å¯ç”¨è·Ÿéšé‡å®šå‘
  curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
 
- // ÉèÖÃĞ´Èë»Øµ÷º¯ÊıºÍÊı¾İ
- std::ofstream outfile(filename, std::ios::binary); // ÒÔ¶ş½øÖÆÄ£Ê½´ò¿ªÎÄ¼ş
+ // è®¾ç½®å†™å…¥å›è°ƒå‡½æ•°å’Œæ•°æ®
+ std::ofstream outfile(filename, std::ios::binary); // ä»¥äºŒè¿›åˆ¶æ¨¡å¼æ‰“å¼€æ–‡ä»¶
  if (!outfile.is_open()) {
-     std::cerr << "ÎŞ·¨´ò¿ªÎÄ¼ş½øĞĞĞ´Èë!" << std::endl;
+     std::cerr << "æ— æ³•æ‰“å¼€æ–‡ä»¶è¿›è¡Œå†™å…¥!" << std::endl;
      curl_easy_cleanup(curl);
      return 1;
  }
- curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback); // ÉèÖÃ»Øµ÷º¯Êı
- curl_easy_setopt(curl, CURLOPT_WRITEDATA, &outfile); // ´«ÈëÎÄ¼ş¶ÔÏó
+ curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback); // è®¾ç½®å›è°ƒå‡½æ•°
+ curl_easy_setopt(curl, CURLOPT_WRITEDATA, &outfile); // ä¼ å…¥æ–‡ä»¶å¯¹è±¡
 
- // Ö´ĞĞÇëÇó
+ // æ‰§è¡Œè¯·æ±‚
  CURLcode result = curl_easy_perform(curl);
  if (result != CURLE_OK) {
-     std::cerr << "curl ´íÎó: " << curl_easy_strerror(result) << std::endl;
+     std::cerr << "curl é”™è¯¯: " << curl_easy_strerror(result) << std::endl;
  }
  else {
-     std::cout << "ÏÂÔØÍê³É!" << std::endl;
+     std::cout << "ä¸‹è½½å®Œæˆ!" << std::endl;
  }
 
- // ÇåÀí×ÊÔ´
+ // æ¸…ç†èµ„æº
  curl_easy_cleanup(curl);
  outfile.close();
 }
-// ĞŞ¸´×Ö·û´®Æ´½ÓÎÊÌâ£¬Ê¹ÓÃ std::string µÄ operator+£¬¶ø²»ÊÇ C ·ç¸ñ×Ö·û´®Ö¸ÕëÏà¼Ó
 bool sendEmail(const std::string& to, const std::string& subject, const std::string& body) 
 {
     try {
@@ -181,78 +180,79 @@ bool sendEmail(const std::string& to, const std::string& subject, const std::str
         boost::asio::ip::tcp::socket socket(ioContext);
         connect(socket, endpoints);
 
-        // ·¢ËÍ EHLO ÃüÁî
+        // å‘é€ EHLO å‘½ä»¤
         std::string ehloCommand = "EHLO yourdomain.com\r\n";
         boost::asio::write(socket, boost::asio::buffer(ehloCommand));
 
-        // Éí·İÑéÖ¤ (Èç¹ûĞèÒª)
+        // èº«ä»½éªŒè¯ (å¦‚æœéœ€è¦)
         std::string authCommand = std::string("AUTH LOGIN\r\n") + ".com\r\n" + ".\r\n";
         boost::asio::write(socket, boost::asio::buffer(authCommand));
 
-        // ·¢ËÍ MAIL FROM ÃüÁî
+        // å‘é€ MAIL FROM å‘½ä»¤
         std::string mailFromCommand = "MAIL FROM: your_email@example.com\r\n";
         boost::asio::write(socket, boost::asio::buffer(mailFromCommand));
 
-        // ·¢ËÍ RCPT TO ÃüÁî
+        // å‘é€ RCPT TO å‘½ä»¤
         std::string rcptToCommand = "RCPT TO: " + to + "\r\n";
         boost::asio::write(socket, boost::asio::buffer(rcptToCommand));
 
-        // ·¢ËÍ DATA ÃüÁî
+        // å‘é€ DATA å‘½ä»¤
         std::string dataCommand = "DATA\r\n";
         boost::asio::write(socket, boost::asio::buffer(dataCommand));
 
-        // ¹¹½¨ÓÊ¼şÄÚÈİ£¬ĞŞ¸´×Ö·û´®Æ´½Ó
+        // æ„å»ºé‚®ä»¶å†…å®¹ï¼Œä¿®å¤å­—ç¬¦ä¸²æ‹¼æ¥
         std::string message = std::string("From: your_email@example.com\r\n") +
                               "To: " + to + "\r\n" +
                               "Subject: " + subject + "\r\n" +
                               "\r\n" + body + "\r\n";
 
-        // ·¢ËÍÓÊ¼şÄÚÈİ
+        // å‘é€é‚®ä»¶å†…å®¹
         boost::asio::write(socket, boost::asio::buffer(message));
 
-        // ·¢ËÍ½áÊø±êÖ¾
+        // å‘é€ç»“æŸæ ‡å¿—
         std::string dotCommand = ".\r\n";
         boost::asio::write(socket, boost::asio::buffer(dotCommand));
 
-        // ¹Ø±ÕÁ¬½Ó
+        // å…³é—­è¿æ¥
         socket.close();
 
         return true;
     }
     catch (const std::exception& e) {
-        std::cerr << "·¢ËÍÓÊ¼şÊ§°Ü: " << e.what() << std::endl;
+        std::cerr << "å‘é€é‚®ä»¶å¤±è´¥: " << e.what() << std::endl;
         return false;
     }
 }
 int main() {
-    // ³õÊ¼»¯ libcurl
+    // åˆå§‹åŒ– libcurl
     CURL* curl = curl_easy_init();
     if (!curl) {
-        std::cerr << "³õÊ¼»¯ curl Ê§°Ü!" << std::endl;
+        std::cerr << "åˆå§‹åŒ– curl å¤±è´¥!" << std::endl;
         return 1;
     }
-    // ´´½¨²¢Æô¶¯¶¨Ê±ÈÎÎñÏß³Ì
+    // åˆ›å»ºå¹¶å¯åŠ¨å®šæ—¶ä»»åŠ¡çº¿ç¨‹
     thread taskThread(taskFunction);
-    cout << "³ÌĞòÒÑÆô¶¯£¬Ã¿¸ô ·ÖÖÓ×Ô¶¯¼ì²éÊı¾İ¡£" << endl;
-    cout << "°´ Ctrl+C Í£Ö¹³ÌĞò¡£" << endl;
+    cout << "ç¨‹åºå·²å¯åŠ¨ï¼Œæ¯éš” åˆ†é’Ÿè‡ªåŠ¨æ£€æŸ¥æ•°æ®ã€‚" << endl;
+    cout << "æŒ‰ Ctrl+C åœæ­¢ç¨‹åºã€‚" << endl;
 
     while (running) {
-        // ¿ÉÒÔ×öÒ»Ğ©ÆäËûÊÂÇé£¬»òÕß¿ÕÑ­»·µÈ´ı
+        // å¯ä»¥åšä¸€äº›å…¶ä»–äº‹æƒ…ï¼Œæˆ–è€…ç©ºå¾ªç¯ç­‰å¾…
 
-        if (checkData("data", "¹Ø¼ü´Ê", 2025, 1, 1) == true)
+        if (checkData("data", "å…³é”®è¯", 2025, 1, 1) == true)
         {
-            savefile(0, nullptr); // µ÷ÓÃ±£´æÎÄ¼şº¯Êı
-			//sendEmail("@qq.com", "ĞÂ³¡µØ³öÏÖÁË", "ÒÑÓĞĞÂµÄÅÅÇò³¡Ô¤Ô¼»î¶¯¡£Çë¼ì²é¡£");
+            savefile(0, nullptr); // è°ƒç”¨ä¿å­˜æ–‡ä»¶å‡½æ•°
+			//sendEmail("@qq.com", "æ–°åœºåœ°å‡ºç°äº†", "å·²æœ‰æ–°çš„æ’çƒåœºé¢„çº¦æ´»åŠ¨ã€‚è¯·æ£€æŸ¥ã€‚");
         }
         else
         {
-            cout << "Êı¾İ²»Âú×ãÌõ¼ş£¬Î´±£´æ¡£" << endl;
-            //sendEmail("", "ĞÂ³¡µØ³öÏÖÁË", "ÒÑÓĞĞÂµÄÅÅÇò³¡Ô¤Ô¼»î¶¯¡£Çë¼ì²é¡£");
+            cout << "æ•°æ®ä¸æ»¡è¶³æ¡ä»¶ï¼Œæœªä¿å­˜ã€‚" << endl;
+            //sendEmail("", "æ–°åœºåœ°å‡ºç°äº†", "å·²æœ‰æ–°çš„æ’çƒåœºé¢„çº¦æ´»åŠ¨ã€‚è¯·æ£€æŸ¥ã€‚");
         }
-		Sleep(60000); // µÈ´ı60000ms
+		Sleep(60000); // ç­‰å¾…60000ms
     }
 
-    taskThread.join(); // µÈ´ıÈÎÎñÏß³Ì½áÊø
-    curl_global_cleanup(); // ÇåÀí libcurl
+    taskThread.join(); // ç­‰å¾…ä»»åŠ¡çº¿ç¨‹ç»“æŸ
+    curl_global_cleanup(); // æ¸…ç† libcurl
     return 0;
+
 }
